@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polyglot Game Loc Studio — Documentation (v1.0.0)</title>
+<style>
+html,body{height:auto;margin:0;padding:0;background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px 20px;}
+header{border-bottom:1px solid #334155;padding-bottom:18px;margin-bottom:24px;}
+h1{margin:0 0 8px 0;color:#f8fafc;font-size:28px;}
+h2{margin:32px 0 12px 0;color:#38bdf8;border-bottom:1px solid #1e293b;padding-bottom:6px;}
+h3{margin:20px 0 8px 0;color:#f1f5f9;}
+.pill{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:3px 10px;font-size:12px;margin-right:6px;color:#94a3b8;}
+.search-box{width:100%;max-width:460px;padding:10px 14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:14px;margin:12px 0 18px 0;box-sizing:border-box;}
+table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:8px;overflow:hidden;font-size:13px;margin:12px 0 24px 0;}
+th,td{padding:10px 12px;border-bottom:1px solid #334155;text-align:left;vertical-align:top;}
+th{background:#0b1220;color:#94a3b8;text-transform:uppercase;font-size:11px;letter-spacing:0.04em;}
+code{background:#0b1220;padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12px;color:#7dd3fc;}
+pre{background:#0b1220;border:1px solid #334155;border-radius:8px;padding:14px;overflow-x:auto;font-family:Consolas,monospace;font-size:12px;color:#e2e8f0;}
+.sev-Error{color:#f87171;font-weight:700;}.sev-Warning{color:#fbbf24;font-weight:700;}.sev-Info{color:#38bdf8;font-weight:700;}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:16px 0;}
+.card{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:14px;}
+a{color:#38bdf8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Polyglot Game Loc Studio <span style="font-size:15px;color:#94a3b8;font-weight:400;">v1.0.0</span></h1>
+  <div>
+    <span class="pill">UE 5.4 – 5.9</span>
+    <span class="pill">100% Editor-Only (Zero Runtime Footprint)</span>
+    <span class="pill">18 QA Rules (PGL-001..PGL-018)</span>
+    <span class="pill">4 Atomic Undoable Auto-Fixes</span>
+    <span class="pill">SARIF 2.1.0 CI Commandlet</span>
+  </div>
+  <p>Offline, zero-dependency reference for <strong>Polyglot Game Loc Studio</strong> — static localization QA, UMG DE/RU/CJK overflow heatmap, deterministic Pseudo-Localization, and BYOK glossary-locked LLM translation refinement.</p>
+</header>
+
+<section>
+  <h2>Quick Start</h2>
+  <div class="card-grid">
+    <div class="card"><h3>1. Open Studio</h3><p>In Unreal Editor, open <strong>Tools &rarr; Polyglot Game Loc Studio</strong>. Both modules load at <code>Default</code> phase strictly in Editor builds (zero packaged game footprint).</p></div>
+    <div class="card"><h3>2. Audit &amp; Auto-Fix</h3><p>Scan <code>/Game</code> Widget Blueprints, DataTables, DataAssets, StringTables, Fonts, DialogueWaves, and optional <code>.po</code>/<code>.csv</code> catalogs. Apply single or batch fixes in one atomic Undo transaction.</p></div>
+    <div class="card"><h3>3. Pseudo-Loc &amp; Heatmap</h3><p>Preview German (+35%), Russian (+30%), and CJK tall line-height overflow risks and export Pseudo-PO/CSV with preserved <code>{placeholders}</code> &amp; <code>&lt;RichText&gt;</code> tags.</p></div>
+    <div class="card"><h3>4. BYOK Glossary Refiner</h3><p>Set <code>POLYGLOT_API_KEY</code> env var (never stored in <code>.uasset</code> or repo) or run deterministic <strong>Offline Dry-Run</strong> to verify glossary-locked prompts and corrupted-output rejection.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>18 Localization &amp; UMG Overflow QA Rules (PGL-001 &ndash; PGL-018)</h2>
+  <input id="ruleSearch" class="search-box" type="text" placeholder="Filter rules by ID, name, category, or keyword (e.g. PGL-005, CJK, glossary, RichText)..." oninput="filterRules()" />
+  <table id="rulesTable">
+    <thead><tr><th>Rule ID</th><th>Name</th><th>Category</th><th>Severity</th><th>Auto-Fix</th><th>Description &amp; Remediation</th></tr></thead>
+    <tbody>
+      <tr><td><code>PGL-001</code></td><td>Unkeyed Widget Display Text</td><td>UMG Localization</td><td class="sev-Warning">Warning</td><td>Yes (Key / Invariant)</td><td>Flags <code>UTextBlock</code>/<code>URichTextBlock</code> literal <code>FText</code> missing StringTable or Namespace/Key and not marked <code>CultureInvariant</code>.</td></tr>
+      <tr><td><code>PGL-002</code></td><td>User-Facing FString Column</td><td>Data Localization</td><td class="sev-Warning">Warning</td><td>No</td><td>Detects DataTable/DataAsset <code>FString</code> display properties (Title, DisplayName, Description, Tooltip, etc.) that should be <code>FText</code>.</td></tr>
+      <tr><td><code>PGL-003</code></td><td>Format Placeholder Mismatch</td><td>Placeholders &amp; Markup</td><td class="sev-Error">Error</td><td>No</td><td>Verifies exact <code>{0}</code>, <code>{PlayerName}</code> placeholder multiset parity between source and target entries.</td></tr>
+      <tr><td><code>PGL-004</code></td><td>Broken RichText Markup</td><td>Placeholders &amp; Markup</td><td class="sev-Error">Error</td><td>No</td><td>Detects unclosed, nested, or malformed UMG RichText tags (<code>&lt;Style&gt;...&lt;/&gt;</code>, <code>&lt;img id="..."/&gt;</code>).</td></tr>
+      <tr><td><code>PGL-005</code></td><td>UMG Fixed-Width Horizontal Overflow</td><td>UMG Overflow</td><td class="sev-Warning">Warning</td><td>Yes (AutoWrapText)</td><td>Measures fixed-width <code>USizeBox</code>/<code>UTextBlock</code> without <code>AutoWrapText</code> under German (+35%) and Russian (+30%) expansion using <code>FSlateFontMeasure</code> + headless glyph-width fallback.</td></tr>
+      <tr><td><code>PGL-006</code></td><td>UMG Fixed-Height Vertical Clipping</td><td>UMG Overflow</td><td class="sev-Warning">Warning</td><td>No</td><td>Flags fixed-height <code>USizeBox</code> wrapping text widgets that risk vertical clipping for CJK, Arabic, and Thai line heights.</td></tr>
+      <tr><td><code>PGL-007</code></td><td>Broken StringTable ID or Key</td><td>StringTable Integrity</td><td class="sev-Error">Error</td><td>No</td><td>Detects missing StringTable registry IDs, missing keys, or resolved <code>&lt;MISSING STRING TABLE ENTRY&gt;</code> strings.</td></tr>
+      <tr><td><code>PGL-008</code></td><td>Duplicate Source with Conflicting Keys</td><td>StringTable Integrity</td><td class="sev-Info">Info</td><td>No</td><td>Flags identical source strings mapped to distinct keys without translator disambiguation comments.</td></tr>
+      <tr><td><code>PGL-009</code></td><td>Locked IP Glossary Violation</td><td>Glossary &amp; Terminology</td><td class="sev-Error">Error</td><td>No</td><td>Enforces locked brand/IP/lore terms loaded from CSV or JSON glossary files per target locale or wildcard (<code>*</code>).</td></tr>
+      <tr><td><code>PGL-010</code></td><td>Untranslated or Stale Target Entry</td><td>Translation Coverage</td><td class="sev-Warning">Warning</td><td>No</td><td>Detects empty <code>msgstr</code> or stale identical-to-source entries in non-source locale catalogs.</td></tr>
+      <tr><td><code>PGL-011</code></td><td>Whitespace or Newline Count Mismatch</td><td>Text Hygiene</td><td class="sev-Warning">Warning</td><td>Yes (Sanitize)</td><td>Checks leading/trailing whitespace and <code>\n</code> newline parity between source and target text.</td></tr>
+      <tr><td><code>PGL-012</code></td><td>Zero-Width, Control, or NBSP Pollution</td><td>Text Hygiene</td><td class="sev-Warning">Warning</td><td>Yes (Sanitize)</td><td>Detects hidden <code>U+200B</code>, <code>U+FEFF</code>, control chars, or stray <code>U+00A0</code> non-breaking spaces.</td></tr>
+      <tr><td><code>PGL-013</code></td><td>Font Missing CJK/Cyrillic Sub-Font</td><td>Font &amp; Script Coverage</td><td class="sev-Warning">Warning</td><td>No</td><td>Inspects <code>UFont</code> composite sub-fonts for CJK (<code>U+4E00-U+9FFF</code>) and Cyrillic (<code>U+0400-U+04FF</code>) range coverage.</td></tr>
+      <tr><td><code>PGL-014</code></td><td>Blueprint String Append Anti-Pattern</td><td>Blueprint Localization</td><td class="sev-Warning">Warning</td><td>No</td><td>Flags Blueprint graphs using String <code>Append</code>/<code>Concat_StrStr</code> with numeric/currency values instead of <code>FText::Format</code>.</td></tr>
+      <tr><td><code>PGL-015</code></td><td>DialogueWave / Subtitle Parity Gap</td><td>Audio &amp; Subtitles</td><td class="sev-Warning">Warning</td><td>No</td><td>Checks <code>UDialogueWave</code> SpokenText, SubtitleOverride, and ContextMapping localization key completeness.</td></tr>
+      <tr><td><code>PGL-016</code></td><td>Extreme Short-Label Expansion (&gt;250%)</td><td>UMG Overflow</td><td class="sev-Warning">Warning</td><td>No</td><td>Flags short UI button labels (&le; 12 chars) whose target translation expands beyond 250%.</td></tr>
+      <tr><td><code>PGL-017</code></td><td>PO/CSV Encoding or Quote Syntax Hazard</td><td>File Integrity</td><td class="sev-Error">Error</td><td>No</td><td>Detects unescaped interior quotes, unterminated literals, invalid escapes, or NUL bytes in <code>.po</code>/<code>.csv</code> files.</td></tr>
+      <tr><td><code>PGL-018</code></td><td>Localization Asset Naming Drift</td><td>Asset Hygiene</td><td class="sev-Info">Info</td><td>No</td><td>Checks recommended naming prefixes: <code>ST_</code> for StringTables and <code>FONT_</code> for Fonts.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>4 Atomic Undoable Auto-Fixes</h2>
+  <p>Batch auto-fixes run inside a <strong>single outer <code>FScopedTransaction</code></strong> (never nested), check out read-only files via Source Control when enabled, guard against <code>REINST_</code>/<code>SKEL_</code> objects, and call <code>MarkPackageDirty()</code>:</p>
+  <ol>
+    <li><strong>Assign Stable Namespace/Key</strong> (<code>PGL-001</code>): Deterministically assigns stable <code>Namespace::Key</code> via <code>FText::ChangeKey</code> on unkeyed <code>UTextBlock</code> assets.</li>
+    <li><strong>Enable Safe AutoWrapText</strong> (<code>PGL-005</code>): Sets <code>AutoWrapText = true</code> and <code>DefaultWrapping</code> policy on overflow-prone <code>UTextBlock</code> widgets.</li>
+    <li><strong>Sanitize StringTable / PO Entry</strong> (<code>PGL-011</code>/<code>PGL-012</code>): Strips zero-width/control characters, normalizes NBSP, and aligns whitespace/newline parity.</li>
+    <li><strong>Mark CultureInvariant</strong> (<code>PGL-001</code>): Converts deliberate numeric/technical/version literals to <code>FText::AsCultureInvariant</code>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Headless CI Commandlet (<code>-run=PolyglotLocAudit</code>)</h2>
+  <pre>UnrealEditor-Cmd.exe MyProject.uproject -run=PolyglotLocAudit ^
+  -Path=/Game/UI -PoDir=Content/Localization/Game -Glossary=Config/LocGlossary.csv ^
+  -Profile=CI -Format=HTML,JSON,SARIF,PseudoPO -Out=Saved/LocAudit -FailOn=Error ^
+  -unattended -nop4 -nosplash -nullrhi</pre>
+  <ul>
+    <li><strong>Exit Code 0</strong>: Audit passed (or <code>-FailOn=None</code>).</li>
+    <li><strong>Exit Code 1</strong>: Findings breached the <code>-FailOn=Warning|Error</code> threshold.</li>
+    <li><strong>Exit Code 2</strong>: Invalid CLI flags, unknown rule IDs, invalid profile, or missing explicit <code>-PoDir</code>/<code>-Glossary</code> path.</li>
+  </ul>
+  <p><strong>SARIF 2.1.0</strong> output emits relative <code>Content/...</code> URIs safe for multi-dot filenames and integrates directly with GitHub Code Scanning.</p>
+</section>
+
+<section>
+  <h2>BYOK Glossary-Locked LLM Refiner</h2>
+  <p>Supports OpenAI-compatible Chat Completions and Gemini REST endpoints in Editor-only mode. API keys are read <strong>strictly</strong> from the <code>POLYGLOT_API_KEY</code> environment variable or untracked <code>Saved/Config/PolyglotLocUserSecret.ini</code> — keys are never written to <code>.uasset</code> or source control. Every candidate translation is automatically validated against <code>PGL-003</code> (placeholders), <code>PGL-004</code> (RichText), and <code>PGL-009</code> (locked glossary); corrupted LLM outputs are rejected before touching your catalog.</p>
+</section>
+
+<section>
+  <h2>Support &amp; Links</h2>
+  <p>Online Docs: <a href="https://richdaddycruise.github.io/polyglot-game-loc-studio-docs/">https://richdaddycruise.github.io/polyglot-game-loc-studio-docs/</a><br>
+  Issue Tracker &amp; Support: <a href="https://github.com/richdaddycruise/polyglot-game-loc-studio-docs/issues">https://github.com/richdaddycruise/polyglot-game-loc-studio-docs/issues</a></p>
+</section>
+</div>
+<script>
+function filterRules() {
+  var q = document.getElementById('ruleSearch').value.toLowerCase();
+  var rows = document.querySelectorAll('#rulesTable tbody tr');
+  for (var i = 0; i < rows.length; i++) {
+    var txt = rows[i].textContent.toLowerCase();
+    rows[i].style.display = txt.indexOf(q) !== -1 ? '' : 'none';
+  }
+}
+</script>
+</body>
+</html>
